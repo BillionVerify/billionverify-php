@@ -125,7 +125,7 @@ echo "=== Verify Webhook Signature ===\n";
 // $rawBody = file_get_contents('php://input');
 
 // Get the signature from the request header
-// $signature = $_SERVER['HTTP_X_BILLIONVERIFY_SIGNATURE'] ?? '';
+// $signature = $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? '';
 
 // Your webhook secret (stored securely when you created the webhook)
 // $webhookSecret = getenv('BILLIONVERIFY_WEBHOOK_SECRET');
@@ -146,12 +146,15 @@ $examplePayload = json_encode([
 
 // Generate a signature for demonstration (in real use, this comes from the header)
 $exampleSecret = 'your-webhook-secret';
-$exampleSignature = 'sha256=' . hash_hmac('sha256', $examplePayload, $exampleSecret);
+$exampleTimestamp = (string) time();
+// The server signs "<timestamp>.<raw body>"
+$exampleSignature = 'sha256=' . hash_hmac('sha256', $exampleTimestamp . '.' . $examplePayload, $exampleSecret);
 
-// Verify the signature using the static method
-$isValid = Client::verifyWebhookSignature(
+// Verify the delivery using the static method
+$isValid = Client::verifyWebhookDelivery(
     payload: $examplePayload,
     signature: $exampleSignature,
+    timestamp: $exampleTimestamp,
     secret: $exampleSecret
 );
 
@@ -203,13 +206,13 @@ use BillionVerify\Client;
 $rawBody = file_get_contents('php://input');
 
 // Get the signature from the header
-$signature = $_SERVER['HTTP_X_BILLIONVERIFY_SIGNATURE'] ?? '';
+$signature = $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? '';
 
 // Your webhook secret (stored securely)
 $webhookSecret = getenv('BILLIONVERIFY_WEBHOOK_SECRET');
 
 // Verify the signature
-if (!Client::verifyWebhookSignature($rawBody, $signature, $webhookSecret)) {
+if (!Client::verifyWebhookDelivery($rawBody, $signature, $_SERVER['HTTP_X_WEBHOOK_TIMESTAMP'] ?? '', (string) $webhookSecret)) {
     http_response_code(401);
     echo json_encode(['error' => 'Invalid signature']);
     exit;
