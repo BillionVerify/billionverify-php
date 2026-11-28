@@ -21,7 +21,7 @@ use Psr\Http\Message\UriInterface;
 
 class Client
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     private const DEFAULT_BASE_URL = 'https://api.billionverify.com/v1';
     private const DEFAULT_TIMEOUT = 30;
