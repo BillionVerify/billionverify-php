@@ -187,7 +187,22 @@ class ClientExtendedTest extends TestCase
         $client->getFileJobStatus('job-1', 600);
 
         $this->assertSame(self::BASE . 'verify/file/job-1', (string) $this->request(0)->getUri());
-        $this->assertSame('timeout=300', $this->request(1)->getUri()->getQuery());
+        $this->assertSame('timeout=90', $this->request(1)->getUri()->getQuery());
+    }
+
+    public function testListFileJobs(): void
+    {
+        $client = $this->client([
+            self::ok(['items' => [['task_id' => 'job-1', 'status' => 'completed', 'file_name' => 'emails.csv']], 'has_more' => true, 'next_cursor' => 'c2']),
+            self::ok(['items' => [], 'has_more' => false]),
+        ]);
+        $page = $client->listFileJobs(5, 'completed', 'c1');
+        $this->assertSame('emails.csv', $page['data']['items'][0]['file_name']);
+        $this->assertSame('c2', $page['data']['next_cursor']);
+        $this->assertSame(self::BASE . 'verify/file?limit=5&status=completed&cursor=c1', (string) $this->request(0)->getUri());
+
+        $client->listFileJobs();
+        $this->assertSame('', $this->request(1)->getUri()->getQuery());
     }
 
     public function testPathIdsAreEscaped(): void

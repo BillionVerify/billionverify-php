@@ -12,7 +12,7 @@ return array(
     'GuzzleHttp\\Psr7\\' => array($vendorDir . '/guzzlehttp/psr7/src'),
     'GuzzleHttp\\Promise\\' => array($vendorDir . '/guzzlehttp/promises/src'),
     'GuzzleHttp\\' => array($vendorDir . '/guzzlehttp/guzzle/src'),
-    'EmailVerify\\Tests\\' => array($baseDir . '/tests'),
-    'EmailVerify\\' => array($baseDir . '/src'),
     'DeepCopy\\' => array($vendorDir . '/myclabs/deep-copy/src/DeepCopy'),
+    'BillionVerify\\Tests\\' => array($baseDir . '/tests'),
+    'BillionVerify\\' => array($baseDir . '/src'),
 );

@@ -28,14 +28,14 @@ class ComposerStaticInit030fd0004eda1c8ce6426833ed5aafaf
             'GuzzleHttp\\Promise\\' => 19,
             'GuzzleHttp\\' => 11,
         ),
-        'E' =>
-        array (
-            'EmailVerify\\Tests\\' => 18,
-            'EmailVerify\\' => 12,
-        ),
         'D' =>
         array (
             'DeepCopy\\' => 9,
+        ),
+        'B' =>
+        array (
+            'BillionVerify\\Tests\\' => 20,
+            'BillionVerify\\' => 14,
         ),
     );
 
@@ -65,17 +65,17 @@ class ComposerStaticInit030fd0004eda1c8ce6426833ed5aafaf
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
-        'EmailVerify\\Tests\\' =>
-        array (
-            0 => __DIR__ . '/../..' . '/tests',
-        ),
-        'EmailVerify\\' =>
-        array (
-            0 => __DIR__ . '/../..' . '/src',
-        ),
         'DeepCopy\\' =>
         array (
             0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
+        ),
+        'BillionVerify\\Tests\\' =>
+        array (
+            0 => __DIR__ . '/../..' . '/tests',
+        ),
+        'BillionVerify\\' =>
+        array (
+            0 => __DIR__ . '/../..' . '/src',
         ),
     );
 

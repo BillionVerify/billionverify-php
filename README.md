@@ -103,10 +103,17 @@ echo $job['data']['task_id'];  // '7143874e-21c5-43c1-96f3-2b52ea41ae6a'
 // Check job status (with optional long-polling)
 $status = $client->getFileJobStatus(
     jobId: $job['data']['task_id'],
-    timeout: 60  // Optional: Wait up to 60 seconds for completion (0-300)
+    timeout: 60  // Optional: Wait up to 60 seconds (0-90); returns early once the job ends or pauses
 );
+echo $status['data']['file_name']; // 'emails.csv'
 echo $status['data']['status'];    // 'running'
 echo $status['data']['progress'];  // 45
+
+// List jobs, newest first (one page; pass next_cursor as cursor while has_more)
+$page = $client->listFileJobs(limit: 20, status: 'completed');
+foreach ($page['data']['items'] as $item) {
+    echo $item['task_id'], ' ', $item['file_name'], ' ', $item['status'], "\n";
+}
 
 // Wait until the job has ended (completed, completed_with_warning, failed, cancelled) or is paused
 $completed = $client->waitForFileJobCompletion(
@@ -187,7 +194,7 @@ echo $credits['data']['credits_consumed']; // 500
 // Create a webhook (secret is returned in response - store it securely!)
 $webhook = $client->createWebhook(
     url: 'https://your-app.com/webhooks/billionverify',
-    events: ['file.completed', 'file.failed']
+    events: ['file.completed', 'file.failed', 'domain_search.completed', 'domain_search.batch_completed']
 );
 
 echo $webhook['data']['id'];      // Webhook ID
@@ -252,6 +259,10 @@ Responses with status 429, 500, 502 and 503 are retried (up to `retries` attempt
 Available webhook events:
 - `file.completed` - File verification job completed successfully
 - `file.failed` - File verification job failed
+- `domain_search.completed` - A domain search ended: `completed`, `completed_with_warning` or `failed` (see `data.status`; `data.search_id` identifies it)
+- `domain_search.batch_completed` - A batch domain search ended, with the same three statuses (`data.batch_id`)
+
+Every delivery carries an `X-Webhook-Delivery-ID` header. Failed deliveries are retried, so the same ID can arrive more than once; handle deliveries idempotently.
 
 ## Verification Status Values
 

@@ -397,19 +397,35 @@ class Client
      * Get the status of a file verification job.
      *
      * @param string $jobId The job ID (`task_id`) returned from file upload
-     * @param int $timeout Long-polling timeout in seconds (0-300). If set, the server holds the call until the job ends.
-     * @return array The response: `data` has `status`, `progress`, the counts and `deliverability_buckets`
+     * @param int $timeout Long-polling timeout in seconds (0-90; larger values are sent as 90). The server returns as
+     *                     soon as the job is completed, completed_with_warning, failed, cancelled or paused.
+     * @return array The response: `data` has `status`, `file_name`, `progress`, the counts and `deliverability_buckets`
      * @throws BillionVerifyException
      */
     public function getFileJobStatus(string $jobId, int $timeout = 0): array
     {
         $options = [];
         if ($timeout > 0) {
-            $timeout = min($timeout, 300);
+            $timeout = min($timeout, 90);
             $options = ['query' => ['timeout' => $timeout], 'timeout' => $this->timeout + $timeout];
         }
 
         return $this->request('GET', 'verify/file/' . self::id($jobId), null, $options) ?? [];
+    }
+
+    /**
+     * One page of file jobs, newest first: `data` has `items`, `has_more` and `next_cursor`.
+     * Pass `next_cursor` as `$cursor` while `has_more` is true.
+     *
+     * @param int|null $limit 1-100 (server default 20)
+     * @param string|null $status Only jobs in this status, for example 'completed'
+     * @throws BillionVerifyException
+     */
+    public function listFileJobs(?int $limit = null, ?string $status = null, ?string $cursor = null): array
+    {
+        $query = self::compact(['limit' => $limit, 'status' => $status, 'cursor' => $cursor]);
+
+        return $this->request('GET', 'verify/file', null, $query === [] ? [] : ['query' => $query]) ?? [];
     }
 
     /**
@@ -501,7 +517,8 @@ class Client
      * Create a new webhook. The response's `data.secret` is returned only now: store it.
      *
      * @param string $url The HTTPS webhook URL
-     * @param array $events 'file.completed' and/or 'file.failed'
+     * @param array $events Any of 'file.completed', 'file.failed', 'domain_search.completed' and
+     *                      'domain_search.batch_completed'
      * @throws BillionVerifyException
      */
     public function createWebhook(string $url, array $events): array
