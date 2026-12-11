@@ -4,6 +4,8 @@ Official BillionVerify PHP SDK for email verification.
 
 **Documentation:** https://billionverify.com/docs
 
+Need to check a list without writing code? The free [BillionVerify Email Checker](https://billionverify.com/email-checker) checks lists of up to 1,000 addresses: it tests format, domain mail records, disposable domains and role names. No sign-up or credit card needed.
+
 ## Requirements
 
 - PHP 8.1 or higher
@@ -292,6 +294,11 @@ The tests use Guzzle's mock handler; they never call the real API.
 ## Releasing
 
 Packagist reads versions from git tags. Update `CHANGELOG.md` and the version in `src/Client.php` (`Client::VERSION`), run `vendor/bin/phpunit`, commit, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Packagist picks the tag up through its GitHub hook; to trigger it by hand, call the Packagist `update-package` API with your username and API token.
+
+## Related links
+
+- [BillionVerify Email Checker](https://billionverify.com/email-checker): free email checker to check if an email address is valid
+- [BillionVerify API documentation](https://billionverify.com/docs)
 
 ## License
 
