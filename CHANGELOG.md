@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The README links the free [BillionVerify Email Checker](https://billionverify.com/email-checker): no sign-up, a live SMTP check on a single address, and unlimited runs of up to 1,000 addresses.
+
 ## 1.2.0
 
 - New `listFileJobs(limit, status, cursor)` for `GET /v1/verify/file`: one page of file jobs, newest first; `data` has `items`, `has_more` and `next_cursor`.
